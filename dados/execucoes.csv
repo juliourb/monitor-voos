@@ -116,3 +116,4 @@ data_busca,rota,modo,fonte,consultas,sem_voo,falhas,melhor_ida_volta,datas_no_te
 2026-12-07T05:04:20-03:00,Alagoas ⇄ São Paulo,rapido,fli,76,0,2,798.0,22,0,False,45
 2026-12-07T19:50:49-03:00,Alagoas ⇄ São Paulo,completo,fli,367,0,1,697.0,100,4,False,135
 2026-12-08T07:55:19-03:00,Alagoas ⇄ São Paulo,rapido,fast_flights,74,0,0,697.0,98,0,False,101
+2026-12-08T20:31:59-03:00,Alagoas ⇄ São Paulo,completo,fast_flights,367,42,0,697.0,98,1,False,358
