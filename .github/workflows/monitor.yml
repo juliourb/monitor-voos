@@ -49,9 +49,20 @@ jobs:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
           MODO: ${{ github.event.inputs.modo || 'auto' }}
           DRY_RUN: ${{ github.event.inputs.dry_run || '0' }}
+        # Quando o Google recusa todas as consultas vindas do IP do GitHub (resposta com
+        # código 8, limite de uso), a execução é pulada com um aviso em vez de ficar vermelha.
+        # Qualquer outro erro continua falhando o job.
         run: |
-          jupyter nbconvert --to notebook --execute monitor_voos_v4.ipynb \
-            --output executado.ipynb --ExecutePreprocessor.timeout=2100
+          set -o pipefail
+          if jupyter nbconvert --to notebook --execute monitor_voos_v4.ipynb \
+               --output executado.ipynb --ExecutePreprocessor.timeout=2100 2>&1 | tee saida.log; then
+            exit 0
+          fi
+          if grep -q "Nenhuma fonte do Google Flights respondeu" saida.log; then
+            echo "::warning::O Google Flights recusou as consultas desta execução (bloqueio temporário). Nada foi coletado; a próxima execução tenta de novo."
+            exit 0
+          fi
+          exit 1
 
       - name: Guardar histórico (dados/) no repositório
         if: always()
