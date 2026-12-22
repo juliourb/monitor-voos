@@ -118,6 +118,8 @@ def buscar_simulada(origens, destinos, d):
     return dict(melhor, link=link_google(o, x, d), extras=extras)
 
 
+PAUSA_NOVA_RODADA = 90  # segundos antes da segunda rodada de teste das fontes
+
 FONTES = {"fli": buscar_fli, "fast_flights": buscar_fast_flights, "simulada": buscar_simulada}
 
 
@@ -126,14 +128,21 @@ def escolher_fonte(rota):
     if FONTE != "auto":
         return FONTE
     teste = [HOJE + timedelta(days=n) for n in (20, 45, 75)]
-    for nome in ("fli", "fast_flights"):
-        try:
-            if any(FONTES[nome](rota["origens"], rota["destinos"], d) for d in teste):
-                print(f"[fonte] {nome} respondeu — usando {nome}.")
-                return nome
+    # O Google às vezes responde com a checagem de robô ou um erro passageiro (código 13).
+    # Por isso há uma segunda rodada, depois de uma pausa, antes de desistir.
+    for rodada in (1, 2):
+        if rodada == 2:
+            print(f"[fonte] nenhuma fonte respondeu; nova tentativa em {PAUSA_NOVA_RODADA} s.")
+            time.sleep(PAUSA_NOVA_RODADA)
+        for nome in ("fli", "fast_flights"):
+            for d in teste:
+                try:
+                    if FONTES[nome](rota["origens"], rota["destinos"], d):
+                        print(f"[fonte] {nome} respondeu — usando {nome}.")
+                        return nome
+                except Exception as e:
+                    print(f"[fonte] {nome} falhou em {d}: {type(e).__name__}: {str(e)[:120]}")
             print(f"[fonte] {nome} não trouxe preços nas datas de teste.")
-        except Exception as e:
-            print(f"[fonte] {nome} falhou: {type(e).__name__}: {str(e)[:120]}")
     raise RuntimeError("Nenhuma fonte do Google Flights respondeu (possível bloqueio).")
 
 
