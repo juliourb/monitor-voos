@@ -1,0 +1,14 @@
+name: diag-google
+on:
+  push:
+    branches: [diag-google]
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install -q "flights @ git+https://github.com/punitarani/fli.git@f43a92d85fcab34d80ea822c6cb0870aaeb33d90"
+      - run: python diag/sonda_google.py
